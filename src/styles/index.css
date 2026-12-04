@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-blush: #f7c9d4;
+    --color-soft-pink: #fce4ec;
+    --color-cream: #fff8ef;
+    --color-lavender: #dcd4f5;
+    --color-deep-rose: #b85c78;
+    --color-soft-text: #6f5965;
+    --color-ink-rose: #4b3240;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #fff8ef;
+    color: #6f5965;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    overflow-x: clip;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Better line-height & legibility when Devanagari script is active */
+  html[lang='hi'] body,
+  html[lang='mr'] body {
+    line-height: 1.75;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif-display {
+    font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
+  }
+
+  .font-handwriting {
+    font-family: 'Dancing Script', 'Kalam', cursive;
+  }
+
+  html[lang='hi'] .font-handwriting,
+  html[lang='mr'] .font-handwriting {
+    font-family: 'Kalam', 'Dancing Script', cursive;
+  }
+}
+
+/* Soft glassmorphism surface */
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 18px 45px -16px rgba(184, 92, 120, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-card-warm {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(252, 228, 236, 0.55));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(247, 201, 212, 0.55);
+  box-shadow: 0 20px 50px -18px rgba(184, 92, 120, 0.2);
+}
+
+/* Subtle paper grain texture for letter and scrapbook */
+.paper-texture {
+  background-color: #fffcf7;
+  background-image:
+    radial-gradient(rgba(184, 92, 120, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, rgba(252, 228, 236, 0.12) 0%, rgba(255, 248, 239, 0.4) 100%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* Lined letter paper subtle guide */
+.letter-lines {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 33px,
+    rgba(247, 201, 212, 0.3) 34px
+  );
+  line-height: 34px;
+}
+
+/* Accessible focus ring */
+*:focus-visible {
+  outline: 2px solid #b85c78;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Gentle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fff8ef;
+}
+::-webkit-scrollbar-thumb {
+  background: #e9b4c4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b85c78;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
