@@ -263,7 +263,7 @@ export const AdminDashboard: React.FC<{ onSignedOut: () => void }> = ({
       <main className="mx-auto max-w-6xl space-y-8 px-4 pt-8 sm:px-6">
         {!isSupabaseConfigured && (
           <div className="rounded-2xl border border-blush bg-soft-pink/70 px-4 py-3 text-xs font-medium text-ink-rose">
-            Local Dev Mode: Responses & settings are stored temporarily in local dev server memory. Configure Supabase & Resend credentials for persistent cloud storage and email alerts.
+            Supabase & Resend are not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to store responses in PostgreSQL and send email alerts.
           </div>
         )}
 

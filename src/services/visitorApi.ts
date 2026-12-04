@@ -12,28 +12,28 @@ export async function verifyVisitorPassword(
   password: string,
 ): Promise<VerifyPasswordResult> {
   if (!isSupabaseConfigured) {
-    if (import.meta.env.DEV) {
-      try {
-        const res = await fetch('/__dev-auth/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password }),
-        });
-        const payload = await res.json().catch(() => ({}));
-        if (res.status === 429) return { ok: false, errorType: 'rate_limited' };
-        if (res.status === 401) return { ok: false, errorType: 'invalid' };
-        if (res.status >= 500) return { ok: false, errorType: 'config' };
-        if (!res.ok || !payload?.sessionToken) return { ok: false, errorType: 'invalid' };
-        return {
-          ok: true,
-          sessionToken: payload.sessionToken as string,
-          expiresAt: payload.expiresAt as string,
-        };
-      } catch {
-        return { ok: false, errorType: 'network' };
-      }
+    const endpoint = import.meta.env.DEV
+      ? '/__dev-auth/verify'
+      : '/api/auth?action=verify';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (res.status === 429) return { ok: false, errorType: 'rate_limited' };
+      if (res.status === 401) return { ok: false, errorType: 'invalid' };
+      if (res.status >= 500) return { ok: false, errorType: 'config' };
+      if (!res.ok || !payload?.sessionToken) return { ok: false, errorType: 'invalid' };
+      return {
+        ok: true,
+        sessionToken: payload.sessionToken as string,
+        expiresAt: payload.expiresAt as string,
+      };
+    } catch {
+      return { ok: false, errorType: 'network' };
     }
-    return { ok: false, errorType: 'config' };
   }
 
   try {
@@ -80,24 +80,24 @@ export async function validateVisitorSession(sessionToken: string): Promise<bool
   if (!sessionToken) return false;
 
   if (!isSupabaseConfigured) {
-    if (import.meta.env.DEV) {
-      try {
-        const res = await fetch('/__dev-auth/validate', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-visitor-session': sessionToken,
-          },
-          body: JSON.stringify({}),
-        });
-        if (!res.ok) return false;
-        const payload = await res.json().catch(() => ({}));
-        return payload?.valid === true;
-      } catch {
-        return false;
-      }
+    const endpoint = import.meta.env.DEV
+      ? '/__dev-auth/validate'
+      : '/api/auth?action=validate';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-visitor-session': sessionToken,
+        },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) return false;
+      const payload = await res.json().catch(() => ({}));
+      return payload?.valid === true;
+    } catch {
+      return false;
     }
-    return false;
   }
 
   try {
@@ -142,34 +142,34 @@ export async function submitApologyResponse(
   input: SubmitResponseInput,
 ): Promise<SubmitResponseResult> {
   if (!isSupabaseConfigured) {
-    if (import.meta.env.DEV) {
-      try {
-        const res = await fetch('/__dev-auth/submit-response', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-visitor-session': input.sessionToken,
-          },
-          body: JSON.stringify({
-            client_submission_id: input.clientSubmissionId,
-            language: input.language,
-            answer_1: input.answer_1,
-            answer_2: input.answer_2,
-            answer_3: input.answer_3,
-            personal_message: input.personal_message,
-            quiz_answers: input.quiz_answers ?? null,
-          }),
-        });
-        if (res.status === 401) return { ok: false, errorType: 'session_expired' };
-        if (res.status === 400) return { ok: false, errorType: 'validation' };
-        if (!res.ok) return { ok: false, errorType: 'network' };
-        const payload = await res.json().catch(() => ({}));
-        return { ok: true, id: payload?.id as string | undefined };
-      } catch {
-        return { ok: false, errorType: 'network' };
-      }
+    const endpoint = import.meta.env.DEV
+      ? '/__dev-auth/submit-response'
+      : '/api/auth?action=submit-response';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-visitor-session': input.sessionToken,
+        },
+        body: JSON.stringify({
+          client_submission_id: input.clientSubmissionId,
+          language: input.language,
+          answer_1: input.answer_1,
+          answer_2: input.answer_2,
+          answer_3: input.answer_3,
+          personal_message: input.personal_message,
+          quiz_answers: input.quiz_answers ?? null,
+        }),
+      });
+      if (res.status === 401) return { ok: false, errorType: 'session_expired' };
+      if (res.status === 400) return { ok: false, errorType: 'validation' };
+      if (!res.ok) return { ok: false, errorType: 'network' };
+      const payload = await res.json().catch(() => ({}));
+      return { ok: true, id: payload?.id as string | undefined };
+    } catch {
+      return { ok: false, errorType: 'network' };
     }
-    return { ok: false, errorType: 'network' };
   }
 
   try {
@@ -218,20 +218,20 @@ export async function fetchCountdownSettings(): Promise<{
   label: string | null;
 }> {
   if (!supabase) {
-    if (import.meta.env.DEV) {
-      try {
-        const res = await fetch('/__dev-auth/settings');
-        if (!res.ok) return { targetDate: null, label: null };
-        const payload = await res.json().catch(() => ({}));
-        return {
-          targetDate: (payload?.targetDate as string) || null,
-          label: (payload?.label as string) || null,
-        };
-      } catch {
-        return { targetDate: null, label: null };
-      }
+    const endpoint = import.meta.env.DEV
+      ? '/__dev-auth/settings'
+      : '/api/auth?action=settings';
+    try {
+      const res = await fetch(endpoint);
+      if (!res.ok) return { targetDate: null, label: null };
+      const payload = await res.json().catch(() => ({}));
+      return {
+        targetDate: (payload?.targetDate as string) || null,
+        label: (payload?.label as string) || null,
+      };
+    } catch {
+      return { targetDate: null, label: null };
     }
-    return { targetDate: null, label: null };
   }
 
   try {

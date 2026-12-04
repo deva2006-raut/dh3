@@ -15,23 +15,24 @@ export async function signInAdmin(
   const trimmed = identifier.trim();
 
   if (!isSupabaseConfigured || !supabase) {
-    if (import.meta.env.DEV) {
-      try {
-        const res = await fetch('/__dev-auth/admin-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifier: trimmed, password }),
-        });
-        if (!res.ok) return { ok: false, errorType: 'invalid' };
-        const payload = await res.json().catch(() => ({}));
-        if (!payload?.adminToken) return { ok: false, errorType: 'invalid' };
-        window.sessionStorage.setItem(DEV_ADMIN_TOKEN_KEY, payload.adminToken as string);
-        return { ok: true };
-      } catch {
-        return { ok: false, errorType: 'invalid' };
-      }
+    const endpoint = import.meta.env.DEV
+      ? '/__dev-auth/admin-login'
+      : '/api/auth?action=admin-login';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: trimmed, password }),
+      });
+      if (res.status >= 500) return { ok: false, errorType: 'config' };
+      if (!res.ok) return { ok: false, errorType: 'invalid' };
+      const payload = await res.json().catch(() => ({}));
+      if (!payload?.adminToken) return { ok: false, errorType: 'invalid' };
+      window.sessionStorage.setItem(DEV_ADMIN_TOKEN_KEY, payload.adminToken as string);
+      return { ok: true };
+    } catch {
+      return { ok: false, errorType: 'invalid' };
     }
-    return { ok: false, errorType: 'config' };
   }
 
   const domain =
@@ -50,20 +51,21 @@ export async function signInAdmin(
 
 export async function signOutAdmin(): Promise<void> {
   if (!isSupabaseConfigured || !supabase) {
-    if (import.meta.env.DEV) {
-      const token = getDevAdminToken();
-      if (token) {
-        await fetch('/__dev-auth/admin-logout', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({}),
-        }).catch(() => {});
-      }
-      window.sessionStorage.removeItem(DEV_ADMIN_TOKEN_KEY);
+    const token = getDevAdminToken();
+    if (token) {
+      const endpoint = import.meta.env.DEV
+        ? '/__dev-auth/admin-logout'
+        : '/api/auth?action=admin-logout';
+      await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({}),
+      }).catch(() => {});
     }
+    window.sessionStorage.removeItem(DEV_ADMIN_TOKEN_KEY);
     return;
   }
 
@@ -75,30 +77,30 @@ export async function checkIsAdminUser(): Promise<{
   isAdmin: boolean;
 }> {
   if (!isSupabaseConfigured || !supabase) {
-    if (import.meta.env.DEV) {
-      const token = getDevAdminToken();
-      if (!token) return { hasSession: false, isAdmin: false };
-      try {
-        const res = await fetch('/__dev-auth/admin-session', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({}),
-        });
-        if (!res.ok) {
-          window.sessionStorage.removeItem(DEV_ADMIN_TOKEN_KEY);
-          return { hasSession: false, isAdmin: false };
-        }
-        const payload = await res.json().catch(() => ({}));
-        const valid = payload?.valid === true;
-        return { hasSession: valid, isAdmin: valid };
-      } catch {
+    const token = getDevAdminToken();
+    if (!token) return { hasSession: false, isAdmin: false };
+    const endpoint = import.meta.env.DEV
+      ? '/__dev-auth/admin-session'
+      : '/api/auth?action=admin-session';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) {
+        window.sessionStorage.removeItem(DEV_ADMIN_TOKEN_KEY);
         return { hasSession: false, isAdmin: false };
       }
+      const payload = await res.json().catch(() => ({}));
+      const valid = payload?.valid === true;
+      return { hasSession: valid, isAdmin: valid };
+    } catch {
+      return { hasSession: false, isAdmin: false };
     }
-    return { hasSession: false, isAdmin: false };
   }
 
   const {
@@ -126,17 +128,17 @@ export async function checkIsAdminUser(): Promise<{
 
 export async function fetchAllResponses(): Promise<ApologyResponseRecord[]> {
   if (!isSupabaseConfigured || !supabase) {
-    if (import.meta.env.DEV) {
-      const token = getDevAdminToken();
-      if (!token) throw new Error('Unauthorized');
-      const res = await fetch('/__dev-auth/admin-responses', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error('Unable to load dev responses');
-      const payload = await res.json();
-      return (payload?.responses ?? []) as ApologyResponseRecord[];
-    }
-    throw new Error('Supabase is not configured');
+    const token = getDevAdminToken();
+    if (!token) throw new Error('Unauthorized');
+    const endpoint = import.meta.env.DEV
+      ? '/__dev-auth/admin-responses'
+      : '/api/auth?action=admin-responses';
+    const res = await fetch(endpoint, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Unable to load responses');
+    const payload = await res.json();
+    return (payload?.responses ?? []) as ApologyResponseRecord[];
   }
 
   const { data, error } = await supabase
